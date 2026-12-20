@@ -2,7 +2,21 @@
 
 **SkillMe Python Internship Project** · *PySentinel: Automated Web Intelligence & System Monitor*
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-38bdf8?style=for-the-badge)](https://tiwariadhyayan66-gif.github.io/PySentinel/)
+[![Release v2.0.0](https://img.shields.io/badge/Release-v2.0.0-22c55e?style=for-the-badge)](https://github.com/tiwariadhyayan66-gif/PySentinel/releases/tag/v2.0.0)
+
+> **Live Web App:** https://tiwariadhyayan66-gif.github.io/PySentinel/  
+> **Download Archive (`PySentinel.zip`):** https://github.com/tiwariadhyayan66-gif/PySentinel/releases/tag/v2.0.0
+
 Week 2 refactors system health checks into reusable Python classes backed by a JSON configuration file, ANSI colour-coded terminal output, rolling run history (`history.json`), and a failure summary report. Uses only the Python standard library — no external packages required.
+
+## Live Interactive Web Dashboard
+
+Try PySentinel directly in your browser at **[tiwariadhyayan66-gif.github.io/PySentinel](https://tiwariadhyayan66-gif.github.io/PySentinel/)**:
+
+- Switch between scenario presets (*Healthy*, *Warning*, *Critical Fail*, *Stale Backup*, *Impossible Limit*) or edit `config.json` thresholds live
+- Scan a **real local folder** 100% client-side (zero uploads) for `FolderSizeCheck`, `LargeFileCheck`, and `FileAgeCheck`
+- Inspect colour-coded check cards, ANSI-styled terminal output, rolling 50-run history, and the `--summary` failure breakdown
 
 ## Project Structure
 
@@ -13,6 +27,8 @@ PySentinel/
 ├── config.json    # Thresholds, watched folders, and history settings
 ├── main.py        # CLI runner, ANSI output, history persistence, --summary
 ├── history.json   # Rolling log of the last 50 runs
+├── docs/          # Interactive GitHub Pages web dashboard
+├── screenshots/   # Project screenshots (code, terminal, web dashboard)
 ├── .gitignore
 └── README.md
 ```
@@ -104,3 +120,9 @@ LargeFile (.)                       0      1      2
 FileAge (.)                         0      0      3
 ------------------------------------------------------------------------
 ```
+
+## Screenshots
+
+| OOP Code & Config | Terminal Demo & `--summary` | Live Web Dashboard |
+| --- | --- | --- |
+| ![Code Architecture](screenshots/01_code_architecture.png) | ![Terminal Demo](screenshots/02_terminal_demo.png) | ![Live Web Dashboard](screenshots/03_live_web_dashboard.png) |
