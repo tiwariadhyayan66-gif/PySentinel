@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PySentinel — Live System Health Monitor Dashboard</title>
+    <meta
+      name="description"
+      content="Interactive web dashboard for PySentinel (SkillMe Python Internship, Week 2): configurable class-based checks, live JSON config editor, local folder scanning, rolling 50-run history, and failure summaries."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">PS</div>
+          <div>
+            <h1 class="brand-title">PySentinel</h1>
+            <p class="brand-sub">Configurable Checks with Classes · Interactive Web Dashboard</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="overall-pill" class="status-pill is-ok">
+            <span class="dot"></span>4 OK
+          </span>
+          <a
+            class="btn btn-sm"
+            href="https://github.com/tiwariadhyayan66-gif/PySentinel"
+            target="_blank"
+            rel="noopener noreferrer"
+          >GitHub Repo</a>
+          <a
+            class="btn btn-primary btn-sm"
+            href="https://github.com/tiwariadhyayan66-gif/PySentinel/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Download v2.0.0</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="layout">
+        <!-- Left column: Controls & real folder scanner -->
+        <aside class="stack">
+          <section class="card">
+            <h2 class="section-title">Scenario Presets</h2>
+            <div class="preset-grid">
+              <button type="button" class="chip is-active" data-preset="healthy">Healthy</button>
+              <button type="button" class="chip" data-preset="warning">Warning</button>
+              <button type="button" class="chip" data-preset="critical">Critical Fail</button>
+              <button type="button" class="chip" data-preset="stale">Stale Backup</button>
+              <button type="button" class="chip" data-preset="impossible">Impossible Limit</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="section-title">Real Local Folder Scan</h2>
+            <div class="scanner-box">
+              <p class="hint" style="margin-top:0;color:var(--text-muted);">
+                Select any folder on your computer to run real <code>FolderSizeCheck</code>,
+                <code>LargeFileCheck</code>, and <code>FileAgeCheck</code> 100% locally in your
+                browser — no files are uploaded.
+              </p>
+              <div class="scanner-actions">
+                <button type="button" class="btn btn-sm" id="btn-scan-folder">Scan Local Folder</button>
+                <button type="button" class="btn btn-sm" id="btn-browser-disk">Read Browser Quota</button>
+              </div>
+              <input type="file" id="inp-real-folder" class="hidden-input" webkitdirectory multiple />
+              <div id="scanner-meta" class="scanner-meta">Active metrics: Simulated baseline</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="section-title">
+              <span>Thresholds &amp; Config</span>
+              <span style="font-family:var(--font-mono);font-size:11px;text-transform:none;font-weight:400;">config.json</span>
+            </h2>
+
+            <div class="control-group">
+              <p class="control-heading">DiskSpaceCheck <code>shutil.disk_usage</code></p>
+              <div class="field">
+                <label for="inp-disk-path">disk_path</label>
+                <input type="text" id="inp-disk-path" value="/" />
+              </div>
+              <div class="field">
+                <label for="inp-disk-free-sim">Simulated free disk <span id="lbl-disk-free-sim">65.3%</span></label>
+                <input type="range" id="inp-disk-free-sim" min="0" max="100" step="0.1" value="65.3" />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="inp-min-free">min_free_percent</label>
+                  <input type="number" id="inp-min-free" step="0.5" value="10" />
+                </div>
+                <div class="field">
+                  <label for="inp-warn-free">warn_free_percent</label>
+                  <input type="number" id="inp-warn-free" step="0.5" placeholder="1.5× min" />
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <p class="control-heading">FolderSizeCheck &amp; LargeFileCheck <code>os.walk</code></p>
+              <div class="field">
+                <label for="inp-folders">Watched folder</label>
+                <input type="text" id="inp-folders" value="." />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="inp-max-folder">max_folder_mb</label>
+                  <input type="number" id="inp-max-folder" step="1" value="500" />
+                </div>
+                <div class="field">
+                  <label for="inp-warn-folder">warn_folder_mb</label>
+                  <input type="number" id="inp-warn-folder" step="1" placeholder="80% max" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="inp-max-file">max_file_mb</label>
+                  <input type="number" id="inp-max-file" step="1" value="100" />
+                </div>
+                <div class="field">
+                  <label for="inp-warn-file">warn_file_mb</label>
+                  <input type="number" id="inp-warn-file" step="1" placeholder="75% max" />
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <p class="control-heading">FileAgeCheck <code>stretch goal</code></p>
+              <div class="field">
+                <label for="inp-backup-folder">backup_folder</label>
+                <input type="text" id="inp-backup-folder" value="." />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="inp-max-age">max_age_days (WARN)</label>
+                  <input type="number" id="inp-max-age" step="0.5" value="7" />
+                </div>
+                <div class="field">
+                  <label for="inp-fail-age">fail_age_days (optional)</label>
+                  <input type="number" id="inp-fail-age" step="0.5" placeholder="None" />
+                </div>
+              </div>
+            </div>
+
+            <div class="run-bar">
+              <button type="button" class="btn btn-primary" id="btn-run">Run Checks &amp; Log Run</button>
+              <button type="button" class="btn" id="btn-import-config">Import JSON</button>
+              <input type="file" id="inp-import-config" class="hidden-input" accept="application/json,.json" />
+            </div>
+            <div id="run-toast" class="toast" role="status"></div>
+          </section>
+        </aside>
+
+        <!-- Right column: KPIs & tabbed panels -->
+        <section class="stack">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">History Entries</div>
+              <div id="kpi-runs" class="kpi-value">3/50</div>
+              <div class="kpi-sub">Rolling cap (last 50 runs)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Passing</div>
+              <div id="kpi-ok" class="kpi-value ok">4</div>
+              <div class="kpi-sub">Status: OK</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Warnings</div>
+              <div id="kpi-warn" class="kpi-value warn">0</div>
+              <div class="kpi-sub">Status: WARN</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Failures</div>
+              <div id="kpi-fail" class="kpi-value fail">0</div>
+              <div class="kpi-sub">Status: FAIL</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <nav class="tabs" role="tablist" aria-label="Dashboard views">
+              <button type="button" class="tab is-active" data-tab="report" role="tab">Live Report</button>
+              <button type="button" class="tab" data-tab="summary" role="tab">Summary (--summary)</button>
+              <button type="button" class="tab" data-tab="history" role="tab">History (history.json)</button>
+              <button type="button" class="tab" data-tab="config" role="tab">Config (config.json)</button>
+            </nav>
+
+            <!-- Live Report -->
+            <div id="panel-report" class="tab-panel is-active">
+              <div id="check-list" class="check-list"></div>
+              <div class="terminal-wrap">
+                <div class="terminal-bar">
+                  <div style="display:flex;align-items:center;">
+                    <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <span>python3 main.py</span>
+                  </div>
+                  <span>ANSI colour output</span>
+                </div>
+                <pre id="terminal-report" class="terminal-pre"></pre>
+              </div>
+            </div>
+
+            <!-- Summary -->
+            <div id="panel-summary" class="tab-panel">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Check Name</th>
+                      <th class="num">FAIL</th>
+                      <th class="num">WARN</th>
+                      <th class="num">OK</th>
+                      <th>Distribution</th>
+                    </tr>
+                  </thead>
+                  <tbody id="summary-tbody"></tbody>
+                </table>
+              </div>
+              <div class="terminal-wrap">
+                <div class="terminal-bar">
+                  <div style="display:flex;align-items:center;">
+                    <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <span>python3 main.py --summary</span>
+                  </div>
+                  <span>Sorted by FAIL count</span>
+                </div>
+                <pre id="terminal-summary" class="terminal-pre"></pre>
+              </div>
+            </div>
+
+            <!-- History -->
+            <div id="panel-history" class="tab-panel">
+              <div class="toolbar">
+                <span id="history-count-label" style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);">3 / 50 entries</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" id="btn-import-history">Import history.json</button>
+                  <button type="button" class="btn btn-sm" id="btn-export-history">Export history.json</button>
+                  <button type="button" class="btn btn-sm" id="btn-seed-history">Restore Sample</button>
+                  <button type="button" class="btn btn-sm btn-danger" id="btn-clear-history">Clear</button>
+                  <input type="file" id="inp-import-history" class="hidden-input" accept="application/json,.json" />
+                </div>
+              </div>
+              <div id="history-list" class="history-list"></div>
+            </div>
+
+            <!-- Config JSON -->
+            <div id="panel-config" class="tab-panel">
+              <div class="toolbar">
+                <span style="font-size:12px;color:var(--text-muted);">Edit thresholds directly and click <strong>Apply &amp; Run</strong>, or download for the Python CLI.</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-apply-json">Apply &amp; Run</button>
+                  <button type="button" class="btn btn-sm" id="btn-download-config">Download config.json</button>
+                  <button type="button" class="btn btn-sm" id="btn-reset-config">Reset Defaults</button>
+                </div>
+              </div>
+              <textarea id="json-editor" class="json-editor" spellcheck="false" aria-label="config.json editor"></textarea>
+              <div id="json-toast" class="toast" role="status"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Architecture overview -->
+      <section class="arch-grid" aria-label="Python class architecture">
+        <div class="arch-card">
+          <code>class Check</code>
+          <p>Base contract ensuring every subclass implements <code>run()</code> and returns <code>{"name", "status", "detail"}</code>.</p>
+        </div>
+        <div class="arch-card">
+          <code>DiskSpaceCheck</code>
+          <p>Evaluates free disk percentage against <code>min_free_percent</code> and <code>warn_free_percent</code> via <code>shutil.disk_usage</code>.</p>
+        </div>
+        <div class="arch-card">
+          <code>FolderSizeCheck &amp; LargeFileCheck</code>
+          <p>Walk directories safely (skipping <code>__pycache__</code>, <code>.git</code>, symlinks, and unreadable files) to enforce MB limits.</p>
+        </div>
+        <div class="arch-card">
+          <code>FileAgeCheck</code>
+          <p>Optional stretch goal that warns when a backup folder has no files newer than <code>max_age_days</code> (default 7).</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>PySentinel · SkillMe Python Internship (Week 2) · Adhyayan Tiwari</span>
+      <span>
+        Zero dependencies · Client-side only ·
+        <a href="https://github.com/tiwariadhyayan66-gif/PySentinel" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </span>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
