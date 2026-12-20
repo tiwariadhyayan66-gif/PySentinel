@@ -1,0 +1,77 @@
+[
+  {
+    "timestamp": "2026-12-20 19:01:26",
+    "results": [
+      {
+        "name": "DiskSpace (/)",
+        "status": "OK",
+        "detail": "65.3% free (300.6 GB free / 460.4 GB total; min 10.0%)"
+      },
+      {
+        "name": "FolderSize (.)",
+        "status": "OK",
+        "detail": "19.4 KB across 5 file(s) (limit 500.0 MB)"
+      },
+      {
+        "name": "LargeFile (.)",
+        "status": "OK",
+        "detail": "Largest: checks.py (11.1 KB, limit 100.0 MB)"
+      },
+      {
+        "name": "FileAge (.)",
+        "status": "OK",
+        "detail": "Newest file: checks.py (0.0h ago, max age 7.0 day(s))"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-20 19:01:26",
+    "results": [
+      {
+        "name": "DiskSpace (/)",
+        "status": "FAIL",
+        "detail": "65.3% free (300.6 GB free / 460.4 GB total; min 95.0%)"
+      },
+      {
+        "name": "FolderSize (.)",
+        "status": "FAIL",
+        "detail": "20.0 KB across 6 file(s) (limit 5.1 KB)"
+      },
+      {
+        "name": "LargeFile (.)",
+        "status": "WARN",
+        "detail": "Largest: checks.py (11.1 KB, limit 20.5 KB)"
+      },
+      {
+        "name": "FileAge (.)",
+        "status": "OK",
+        "detail": "Newest file: history.json (0.0h ago, max age 7.0 day(s))"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-20 19:01:26",
+    "results": [
+      {
+        "name": "DiskSpace (/)",
+        "status": "OK",
+        "detail": "65.3% free (300.6 GB free / 460.4 GB total; min 10.0%)"
+      },
+      {
+        "name": "FolderSize (.)",
+        "status": "OK",
+        "detail": "20.6 KB across 6 file(s) (limit 500.0 MB)"
+      },
+      {
+        "name": "LargeFile (.)",
+        "status": "OK",
+        "detail": "Largest: checks.py (11.1 KB, limit 100.0 MB)"
+      },
+      {
+        "name": "FileAge (.)",
+        "status": "OK",
+        "detail": "Newest file: history.json (0.0h ago, max age 7.0 day(s))"
+      }
+    ]
+  }
+]
