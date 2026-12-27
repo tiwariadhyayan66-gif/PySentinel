@@ -73,5 +73,125 @@
         "detail": "Newest file: history.json (0.0h ago, max age 7.0 day(s))"
       }
     ]
+  },
+  {
+    "timestamp": "2026-12-21 12:06:40",
+    "results": [
+      {
+        "name": "DiskSpace (/)",
+        "status": "OK",
+        "detail": "64.9% free (298.9 GB free / 460.4 GB total; min 10.0%)"
+      },
+      {
+        "name": "FolderSize (.)",
+        "status": "OK",
+        "detail": "2.1 MB across 14 file(s) (limit 500.0 MB)"
+      },
+      {
+        "name": "LargeFile (.)",
+        "status": "OK",
+        "detail": "Largest: screenshots/01_code_architecture.png (871.5 KB, limit 100.0 MB)"
+      },
+      {
+        "name": "FileAge (.)",
+        "status": "OK",
+        "detail": "Newest file: main.py (0.0h ago, max age 7.0 day(s))"
+      },
+      {
+        "name": "Website (example.com)",
+        "status": "OK",
+        "detail": "HTTP 200 (97 ms; matched 'Example Domain')"
+      },
+      {
+        "name": "Website (www.python.org)",
+        "status": "OK",
+        "detail": "HTTP 200 (819 ms; matched 'Python')"
+      },
+      {
+        "name": "Website (github.com)",
+        "status": "OK",
+        "detail": "HTTP 200 (325 ms; matched 'GitHub')"
+      },
+      {
+        "name": "Website (requests.readthedocs.io/e...)",
+        "status": "OK",
+        "detail": "HTTP 200 (292 ms; matched 'Requests')"
+      },
+      {
+        "name": "Website (www.wikipedia.org)",
+        "status": "OK",
+        "detail": "HTTP 200 (1064 ms; matched 'Wikipedia')"
+      },
+      {
+        "name": "Website (this-site-does-not-exist-...)",
+        "status": "FAIL",
+        "detail": "Connection error: DNS lookup failed (host not found)"
+      },
+      {
+        "name": "Website (www.python.org/this-page-...)",
+        "status": "FAIL",
+        "detail": "HTTP 404 Not Found (389 ms)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-21 12:06:41",
+    "results": [
+      {
+        "name": "DiskSpace (/)",
+        "status": "OK",
+        "detail": "64.9% free (298.9 GB free / 460.4 GB total; min 10.0%)"
+      },
+      {
+        "name": "FolderSize (.)",
+        "status": "OK",
+        "detail": "2.1 MB across 15 file(s) (limit 500.0 MB)"
+      },
+      {
+        "name": "LargeFile (.)",
+        "status": "OK",
+        "detail": "Largest: screenshots/01_code_architecture.png (871.5 KB, limit 100.0 MB)"
+      },
+      {
+        "name": "FileAge (.)",
+        "status": "OK",
+        "detail": "Newest file: uptime.csv (0.0h ago, max age 7.0 day(s))"
+      },
+      {
+        "name": "Website (example.com)",
+        "status": "OK",
+        "detail": "HTTP 200 (75 ms; matched 'Example Domain')"
+      },
+      {
+        "name": "Website (www.python.org)",
+        "status": "OK",
+        "detail": "HTTP 200 (110 ms; matched 'Python')"
+      },
+      {
+        "name": "Website (github.com)",
+        "status": "OK",
+        "detail": "HTTP 200 (190 ms; matched 'GitHub')"
+      },
+      {
+        "name": "Website (requests.readthedocs.io/e...)",
+        "status": "OK",
+        "detail": "HTTP 200 (69 ms; matched 'Requests')"
+      },
+      {
+        "name": "Website (www.wikipedia.org)",
+        "status": "OK",
+        "detail": "HTTP 200 (293 ms; matched 'Wikipedia')"
+      },
+      {
+        "name": "Website (this-site-does-not-exist-...)",
+        "status": "FAIL",
+        "detail": "Connection error: DNS lookup failed (host not found)"
+      },
+      {
+        "name": "Website (www.python.org/this-page-...)",
+        "status": "FAIL",
+        "detail": "HTTP 404 Not Found (106 ms)"
+      }
+    ]
   }
 ]

@@ -12,5 +12,32 @@
   "backup_folder": ".",
   "max_age_days": 7,
   "history_file": "history.json",
-  "max_history_runs": 50
+  "max_history_runs": 50,
+  "request_timeout": 5,
+  "slow_response_ms": 1500,
+  "uptime_file": "uptime.csv",
+  "sites": [
+    {
+      "url": "https://example.com",
+      "expected_text": "Example Domain"
+    },
+    {
+      "url": "https://www.python.org",
+      "expected_text": "Python"
+    },
+    {
+      "url": "https://github.com",
+      "expected_text": "GitHub"
+    },
+    {
+      "url": "https://requests.readthedocs.io/en/latest/",
+      "expected_text": "Requests"
+    },
+    {
+      "url": "https://www.wikipedia.org",
+      "expected_text": "Wikipedia"
+    },
+    "https://this-site-does-not-exist-pysentinel.invalid",
+    "https://www.python.org/this-page-does-not-exist-pysentinel"
+  ]
 }

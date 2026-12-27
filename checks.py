@@ -1,8 +1,8 @@
-"""Configurable system health checks for PySentinel.
+"""Configurable system and website health checks for PySentinel.
 
 This module defines the base :class:`Check` interface, a lightweight registry
 for automatic discovery, and built-in subclasses for disk capacity, folder
-size, largest file size, and backup freshness.
+size, largest file size, backup freshness, and website uptime.
 
 Every check returns a normalized result dictionary::
 
@@ -18,6 +18,9 @@ import os
 import shutil
 import time
 from typing import Any
+from urllib.parse import urlparse
+
+import requests
 
 # Type alias and module-level registry populated by @register_check.
 CheckClass = type["Check"]
@@ -29,6 +32,7 @@ IGNORED_DIRS = frozenset({"__pycache__", ".git"})
 
 BYTES_PER_MB = 1024.0 * 1024.0
 SECONDS_PER_DAY = 86400.0
+DEFAULT_REQUEST_HEADERS = {"User-Agent": "PySentinel/3.0 (+https://github.com/tiwariadhyayan66-gif/PySentinel)"}
 
 
 # ---------------------------------------------------------------------------
@@ -453,6 +457,198 @@ class FileAgeCheck(Check):
                 fail_age_days=fail_age_days,
             )
         ]
+
+
+def _short_url_label(url: str, max_len: int = 28) -> str:
+    """Format a URL into a concise label for terminal report tables."""
+    parsed = urlparse(url)
+    label = (parsed.netloc + parsed.path).rstrip("/") or url
+    if len(label) > max_len:
+        return label[: max_len - 3] + "..."
+    return label
+
+
+def _clean_request_error(exc: requests.exceptions.RequestException) -> str:
+    """Convert verbose urllib3/requests exceptions into concise readable text."""
+    text = str(exc)
+    lower = text.lower()
+    if "nameresolutionerror" in lower or "failed to resolve" in lower or "nodename nor servname" in lower or "name or service not known" in lower:
+        return "DNS lookup failed (host not found)"
+    if "connection refused" in lower or "newconnectionerror" in lower and "refused" in lower:
+        return "Connection refused"
+    if "ssl" in lower or "certificate" in lower:
+        return "SSL/TLS certificate error"
+    if "network is unreachable" in lower:
+        return "Network unreachable"
+    if "connection reset" in lower:
+        return "Connection reset by peer"
+    if len(text) > 80:
+        return text[:77] + "..."
+    return text or exc.__class__.__name__
+
+
+def _normalize_sites(value: Any) -> list[dict[str, Any]]:
+    """Normalize config ``sites`` entries (URL strings or dicts) into dicts."""
+    if not isinstance(value, list):
+        return []
+    entries: list[dict[str, Any]] = []
+    for item in value:
+        if isinstance(item, str) and item.strip():
+            entries.append({"url": item.strip()})
+        elif isinstance(item, dict):
+            url = item.get("url")
+            if isinstance(url, str) and url.strip():
+                normalized = dict(item)
+                normalized["url"] = url.strip()
+                entries.append(normalized)
+    return entries
+
+
+@register_check
+class WebsiteCheck(Check):
+    """Check HTTP uptime, response latency, and optional page text for a URL."""
+
+    def __init__(
+        self,
+        url: str,
+        timeout: float = 5.0,
+        warn_ms: float = 1500.0,
+        expected_text: str | None = None,
+        name: str | None = None,
+    ) -> None:
+        """Initialize a website uptime check.
+
+        Args:
+            url: Full HTTP/HTTPS URL to request with GET.
+            timeout: Request timeout in seconds (must be positive so checks never hang).
+            warn_ms: Latency threshold in milliseconds above which a 2xx response warns.
+            expected_text: Optional substring that must appear in the response body.
+            name: Optional custom label for reporting.
+        """
+        super().__init__(name or f"Website ({_short_url_label(url)})")
+        self.url = url
+        self.timeout = max(0.1, float(timeout))
+        self.warn_ms = float(warn_ms)
+        self.expected_text = expected_text.strip() if isinstance(expected_text, str) and expected_text.strip() else None
+        # Populated on each run() so main.py can append rows to uptime.csv
+        # while keeping the run() return dict strictly {name, status, detail}.
+        self.last_uptime_record: dict[str, Any] | None = None
+
+    def _record(
+        self,
+        status: str,
+        detail: str,
+        status_code: int | None,
+        response_ms: float,
+    ) -> dict[str, str]:
+        """Store CSV-ready metrics from the latest run and return standard result."""
+        self.last_uptime_record = {
+            "url": self.url,
+            "status_code": status_code,
+            "response_ms": round(response_ms, 1),
+            "status": status,
+        }
+        return self.make_result(status, detail)
+
+    def run(self) -> dict[str, str]:
+        """Send an HTTP GET request and classify the outcome as OK, WARN, or FAIL."""
+        start = time.perf_counter()
+        try:
+            response = requests.get(
+                self.url,
+                timeout=self.timeout,
+                headers=DEFAULT_REQUEST_HEADERS,
+            )
+            elapsed_ms = (time.perf_counter() - start) * 1000.0
+        except requests.exceptions.Timeout:
+            elapsed_ms = (time.perf_counter() - start) * 1000.0
+            return self._record(
+                "FAIL",
+                f"Timeout after {self.timeout:.1f}s",
+                status_code=None,
+                response_ms=elapsed_ms,
+            )
+        except requests.exceptions.ConnectionError as exc:
+            elapsed_ms = (time.perf_counter() - start) * 1000.0
+            return self._record(
+                "FAIL",
+                f"Connection error: {_clean_request_error(exc)}",
+                status_code=None,
+                response_ms=elapsed_ms,
+            )
+        except requests.exceptions.RequestException as exc:
+            elapsed_ms = (time.perf_counter() - start) * 1000.0
+            return self._record(
+                "FAIL",
+                f"Request error: {_clean_request_error(exc)}",
+                status_code=None,
+                response_ms=elapsed_ms,
+            )
+
+        code = response.status_code
+        if 200 <= code < 300:
+            if self.expected_text is not None:
+                if self.expected_text.lower() not in response.text.lower():
+                    return self._record(
+                        "FAIL",
+                        f"HTTP {code} ({elapsed_ms:.0f} ms) - missing text {self.expected_text!r}",
+                        status_code=code,
+                        response_ms=elapsed_ms,
+                    )
+                if elapsed_ms > self.warn_ms:
+                    return self._record(
+                        "WARN",
+                        f"HTTP {code} ({elapsed_ms:.0f} ms, slow > {self.warn_ms:.0f} ms; matched {self.expected_text!r})",
+                        status_code=code,
+                        response_ms=elapsed_ms,
+                    )
+                return self._record(
+                    "OK",
+                    f"HTTP {code} ({elapsed_ms:.0f} ms; matched {self.expected_text!r})",
+                    status_code=code,
+                    response_ms=elapsed_ms,
+                )
+
+            if elapsed_ms > self.warn_ms:
+                return self._record(
+                    "WARN",
+                    f"HTTP {code} ({elapsed_ms:.0f} ms, slow > {self.warn_ms:.0f} ms)",
+                    status_code=code,
+                    response_ms=elapsed_ms,
+                )
+            return self._record(
+                "OK",
+                f"HTTP {code} ({elapsed_ms:.0f} ms)",
+                status_code=code,
+                response_ms=elapsed_ms,
+            )
+
+        reason = response.reason or "Unexpected status"
+        return self._record(
+            "FAIL",
+            f"HTTP {code} {reason} ({elapsed_ms:.0f} ms)",
+            status_code=code,
+            response_ms=elapsed_ms,
+        )
+
+    @classmethod
+    def from_config(cls, config: dict[str, Any]) -> list[Check]:
+        """Create one :class:`WebsiteCheck` per configured entry in ``sites``."""
+        sites = _normalize_sites(config.get("sites", []))
+        default_timeout = config.get("request_timeout", 5.0)
+        default_warn_ms = config.get("slow_response_ms", 1500.0)
+        checks: list[Check] = []
+        for entry in sites:
+            checks.append(
+                cls(
+                    url=entry["url"],
+                    timeout=entry.get("timeout", default_timeout),
+                    warn_ms=entry.get("warn_ms", default_warn_ms),
+                    expected_text=entry.get("expected_text"),
+                    name=entry.get("name"),
+                )
+            )
+        return checks
 
 
 # ---------------------------------------------------------------------------

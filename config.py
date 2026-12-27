@@ -31,6 +31,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "fail_age_days": None,
     "history_file": "history.json",
     "max_history_runs": 50,
+    "sites": [],
+    "request_timeout": 5.0,
+    "slow_response_ms": 1500.0,
+    "uptime_file": "uptime.csv",
 }
 
 
@@ -63,6 +67,14 @@ def load_config(path: str | Path = DEFAULT_CONFIG_PATH) -> dict[str, Any]:
     return merged
 
 
+def _resolve_project_path(config: dict[str, Any], key: str, default: str) -> Path:
+    """Resolve a configured file path against :data:`BASE_DIR` if relative."""
+    file_path = Path(config.get(key, default))
+    if file_path.is_absolute():
+        return file_path
+    return BASE_DIR / file_path
+
+
 def resolve_history_path(config: dict[str, Any]) -> Path:
     """Resolve the location of the run history file.
 
@@ -75,7 +87,19 @@ def resolve_history_path(config: dict[str, Any]) -> Path:
     Returns:
         Resolved :class:`pathlib.Path` pointing to the history JSON file.
     """
-    history_path = Path(config.get("history_file", "history.json"))
-    if history_path.is_absolute():
-        return history_path
-    return BASE_DIR / history_path
+    return _resolve_project_path(config, "history_file", "history.json")
+
+
+def resolve_uptime_path(config: dict[str, Any]) -> Path:
+    """Resolve the location of the website uptime CSV log.
+
+    Absolute paths are preserved as-is; relative paths are resolved against
+    :data:`BASE_DIR` so uptime logs stay inside the project directory.
+
+    Args:
+        config: Loaded configuration dictionary.
+
+    Returns:
+        Resolved :class:`pathlib.Path` pointing to the uptime CSV file.
+    """
+    return _resolve_project_path(config, "uptime_file", "uptime.csv")
