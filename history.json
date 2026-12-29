@@ -193,5 +193,245 @@
         "detail": "HTTP 404 Not Found (106 ms)"
       }
     ]
+  },
+  {
+    "timestamp": "2026-12-29 21:16:14",
+    "results": [
+      {
+        "name": "DiskSpace (/)",
+        "status": "OK",
+        "detail": "66.7% free (307.2 GB free / 460.4 GB total; min 10.0%)"
+      },
+      {
+        "name": "FolderSize (.)",
+        "status": "OK",
+        "detail": "17.1 MB across 234 file(s) (limit 500.0 MB)"
+      },
+      {
+        "name": "LargeFile (.)",
+        "status": "OK",
+        "detail": "Largest: locallaunch.zip (2.2 MB, limit 100.0 MB)"
+      },
+      {
+        "name": "FileAge (.)",
+        "status": "OK",
+        "detail": "Newest file: .pytest_cache/v/cache/nodeids (0.1h ago, max age 7.0 day(s))"
+      },
+      {
+        "name": "Website (example.com)",
+        "status": "OK",
+        "detail": "HTTP 200 (113 ms; matched 'Example Domain')"
+      },
+      {
+        "name": "Website (www.python.org)",
+        "status": "OK",
+        "detail": "HTTP 200 (77 ms; matched 'Python')"
+      },
+      {
+        "name": "Website (github.com)",
+        "status": "OK",
+        "detail": "HTTP 200 (190 ms; matched 'GitHub')"
+      },
+      {
+        "name": "Website (requests.readthedocs.io/e...)",
+        "status": "OK",
+        "detail": "HTTP 200 (382 ms; matched 'Requests')"
+      },
+      {
+        "name": "Website (www.wikipedia.org)",
+        "status": "OK",
+        "detail": "HTTP 200 (239 ms; matched 'Wikipedia')"
+      },
+      {
+        "name": "Website (this-site-does-not-exist-...)",
+        "status": "FAIL",
+        "detail": "Connection error: DNS lookup failed (host not found)"
+      },
+      {
+        "name": "Website (www.python.org/this-page-...)",
+        "status": "FAIL",
+        "detail": "HTTP 404 Not Found (349 ms)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-29 21:16:17",
+    "results": [
+      {
+        "name": "DiskSpace (/)",
+        "status": "OK",
+        "detail": "66.7% free (307.2 GB free / 460.4 GB total; min 10.0%)"
+      },
+      {
+        "name": "FolderSize (.)",
+        "status": "OK",
+        "detail": "17.1 MB across 235 file(s) (limit 500.0 MB)"
+      },
+      {
+        "name": "LargeFile (.)",
+        "status": "OK",
+        "detail": "Largest: locallaunch.zip (2.2 MB, limit 100.0 MB)"
+      },
+      {
+        "name": "FileAge (.)",
+        "status": "OK",
+        "detail": "Newest file: PySentinel/status.html (0.0h ago, max age 7.0 day(s))"
+      },
+      {
+        "name": "Website (example.com)",
+        "status": "OK",
+        "detail": "HTTP 200 (43 ms; matched 'Example Domain')"
+      },
+      {
+        "name": "Website (www.python.org)",
+        "status": "OK",
+        "detail": "HTTP 200 (33 ms; matched 'Python')"
+      },
+      {
+        "name": "Website (github.com)",
+        "status": "OK",
+        "detail": "HTTP 200 (136 ms; matched 'GitHub')"
+      },
+      {
+        "name": "Website (requests.readthedocs.io/e...)",
+        "status": "OK",
+        "detail": "HTTP 200 (54 ms; matched 'Requests')"
+      },
+      {
+        "name": "Website (www.wikipedia.org)",
+        "status": "OK",
+        "detail": "HTTP 200 (255 ms; matched 'Wikipedia')"
+      },
+      {
+        "name": "Website (this-site-does-not-exist-...)",
+        "status": "FAIL",
+        "detail": "Connection error: DNS lookup failed (host not found)"
+      },
+      {
+        "name": "Website (www.python.org/this-page-...)",
+        "status": "FAIL",
+        "detail": "HTTP 404 Not Found (35 ms)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-29 21:16:20",
+    "results": [
+      {
+        "name": "DiskSpace (/)",
+        "status": "OK",
+        "detail": "66.7% free (307.2 GB free / 460.4 GB total; min 10.0%)"
+      },
+      {
+        "name": "FolderSize (.)",
+        "status": "OK",
+        "detail": "17.1 MB across 236 file(s) (limit 500.0 MB)"
+      },
+      {
+        "name": "LargeFile (.)",
+        "status": "OK",
+        "detail": "Largest: locallaunch.zip (2.2 MB, limit 100.0 MB)"
+      },
+      {
+        "name": "FileAge (.)",
+        "status": "OK",
+        "detail": "Newest file: PySentinel/status.html (0.0h ago, max age 7.0 day(s))"
+      },
+      {
+        "name": "Website (example.com)",
+        "status": "OK",
+        "detail": "HTTP 200 (40 ms; matched 'Example Domain')"
+      },
+      {
+        "name": "Website (www.python.org)",
+        "status": "OK",
+        "detail": "HTTP 200 (42 ms; matched 'Python')"
+      },
+      {
+        "name": "Website (github.com)",
+        "status": "OK",
+        "detail": "HTTP 200 (162 ms; matched 'GitHub')"
+      },
+      {
+        "name": "Website (requests.readthedocs.io/e...)",
+        "status": "OK",
+        "detail": "HTTP 200 (49 ms; matched 'Requests')"
+      },
+      {
+        "name": "Website (www.wikipedia.org)",
+        "status": "OK",
+        "detail": "HTTP 200 (527 ms; matched 'Wikipedia')"
+      },
+      {
+        "name": "Website (this-site-does-not-exist-...)",
+        "status": "FAIL",
+        "detail": "Connection error: DNS lookup failed (host not found)"
+      },
+      {
+        "name": "Website (www.python.org/this-page-...)",
+        "status": "FAIL",
+        "detail": "HTTP 404 Not Found (36 ms)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-29 21:17:01",
+    "results": [
+      {
+        "name": "DiskSpace (/)",
+        "status": "OK",
+        "detail": "66.7% free (307.1 GB free / 460.4 GB total; min 10.0%)"
+      },
+      {
+        "name": "FolderSize (.)",
+        "status": "OK",
+        "detail": "5.0 MB across 23 file(s) (limit 500.0 MB)"
+      },
+      {
+        "name": "LargeFile (.)",
+        "status": "OK",
+        "detail": "Largest: screenshots/04_week3_website_check_code.png (1.1 MB, limit 100.0 MB)"
+      },
+      {
+        "name": "FileAge (.)",
+        "status": "OK",
+        "detail": "Newest file: README.md (0.0h ago, max age 7.0 day(s))"
+      },
+      {
+        "name": "Website (example.com)",
+        "status": "OK",
+        "detail": "HTTP 200 (43 ms; matched 'Example Domain')"
+      },
+      {
+        "name": "Website (www.python.org)",
+        "status": "OK",
+        "detail": "HTTP 200 (32 ms; matched 'Python')"
+      },
+      {
+        "name": "Website (github.com)",
+        "status": "OK",
+        "detail": "HTTP 200 (133 ms; matched 'GitHub')"
+      },
+      {
+        "name": "Website (requests.readthedocs.io/e...)",
+        "status": "OK",
+        "detail": "HTTP 200 (47 ms; matched 'Requests')"
+      },
+      {
+        "name": "Website (www.wikipedia.org)",
+        "status": "OK",
+        "detail": "HTTP 200 (199 ms; matched 'Wikipedia')"
+      },
+      {
+        "name": "Website (this-site-does-not-exist-...)",
+        "status": "FAIL",
+        "detail": "Connection error: DNS lookup failed (host not found)"
+      },
+      {
+        "name": "Website (www.python.org/this-page-...)",
+        "status": "FAIL",
+        "detail": "HTTP 404 Not Found (5039 ms)"
+      }
+    ]
   }
 ]

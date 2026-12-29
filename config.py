@@ -35,6 +35,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "request_timeout": 5.0,
     "slow_response_ms": 1500.0,
     "uptime_file": "uptime.csv",
+    "watch_interval_seconds": 60,
+    "alert_threshold": 2,
+    "alerts_file": "alerts.log",
+    "status_file": "status.html",
 }
 
 
@@ -103,3 +107,13 @@ def resolve_uptime_path(config: dict[str, Any]) -> Path:
         Resolved :class:`pathlib.Path` pointing to the uptime CSV file.
     """
     return _resolve_project_path(config, "uptime_file", "uptime.csv")
+
+
+def resolve_alerts_path(config: dict[str, Any]) -> Path:
+    """Resolve the location of the alert log file (``alerts.log``)."""
+    return _resolve_project_path(config, "alerts_file", "alerts.log")
+
+
+def resolve_status_path(config: dict[str, Any]) -> Path:
+    """Resolve the location of the generated HTML status page (``status.html``)."""
+    return _resolve_project_path(config, "status_file", "status.html")

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="60">
+  <title>PySentinel Status Page</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .overall-pill {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+    }
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      overflow-x: auto;
+    }
+    .card h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.72rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+    .check-name { font-weight: 600; }
+    .detail { color: #e2e8f0; font-size: 0.92rem; }
+    .checked-at {
+      color: var(--muted);
+      font-size: 0.85rem;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .badge {
+      display: inline-block;
+      min-width: 58px;
+      text-align: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+    }
+    .alert-pill {
+      display: inline-block;
+      margin-left: 0.45rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      background: #7f1d1d;
+      color: #fecaca;
+      font-size: 0.7rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+    .alert-log {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.5rem;
+    }
+    .alert-log li {
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      border-left: 4px solid var(--border);
+    }
+    .alert-item-fail { border-left-color: #ef4444 !important; color: #fecaca; }
+    .alert-item-recovered { border-left-color: #22c55e !important; color: #bbf7d0; }
+    .muted { color: var(--muted); margin: 0; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>PySentinel Status</h1>
+        <p class="subtitle">Last checked: 2026-12-29 21:17:01 · Auto-refreshes every 60s</p>
+      </div>
+      <span class="overall-pill" style="color:#b91c1c;background:#fee2e2;">2 Check(s) Failing</span>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Checks</div>
+        <div class="stat-value">11</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">OK</div>
+        <div class="stat-value" style="color:#4ade80;">9</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">WARN</div>
+        <div class="stat-value" style="color:#fbbf24;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">FAIL</div>
+        <div class="stat-value" style="color:#f87171;">2</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Alerts</div>
+        <div class="stat-value" style="color:#38bdf8;">0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Health Checks</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Check</th>
+            <th>Status</th>
+            <th>Detail</th>
+            <th>Last Checked</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="check-name">DiskSpace (/)</td><td><span class="badge" style="color:#15803d;background:#dcfce7;">OK</span></td><td class="detail">66.7% free (307.1 GB free / 460.4 GB total; min 10.0%)</td><td class="checked-at">2026-12-29 21:17:01</td></tr>
+<tr><td class="check-name">FolderSize (.)</td><td><span class="badge" style="color:#15803d;background:#dcfce7;">OK</span></td><td class="detail">5.0 MB across 23 file(s) (limit 500.0 MB)</td><td class="checked-at">2026-12-29 21:17:01</td></tr>
+<tr><td class="check-name">LargeFile (.)</td><td><span class="badge" style="color:#15803d;background:#dcfce7;">OK</span></td><td class="detail">Largest: screenshots/04_week3_website_check_code.png (1.1 MB, limit 100.0 MB)</td><td class="checked-at">2026-12-29 21:17:01</td></tr>
+<tr><td class="check-name">FileAge (.)</td><td><span class="badge" style="color:#15803d;background:#dcfce7;">OK</span></td><td class="detail">Newest file: README.md (0.0h ago, max age 7.0 day(s))</td><td class="checked-at">2026-12-29 21:17:01</td></tr>
+<tr><td class="check-name">Website (example.com)</td><td><span class="badge" style="color:#15803d;background:#dcfce7;">OK</span></td><td class="detail">HTTP 200 (43 ms; matched &#x27;Example Domain&#x27;)</td><td class="checked-at">2026-12-29 21:17:01</td></tr>
+<tr><td class="check-name">Website (www.python.org)</td><td><span class="badge" style="color:#15803d;background:#dcfce7;">OK</span></td><td class="detail">HTTP 200 (32 ms; matched &#x27;Python&#x27;)</td><td class="checked-at">2026-12-29 21:17:01</td></tr>
+<tr><td class="check-name">Website (github.com)</td><td><span class="badge" style="color:#15803d;background:#dcfce7;">OK</span></td><td class="detail">HTTP 200 (133 ms; matched &#x27;GitHub&#x27;)</td><td class="checked-at">2026-12-29 21:17:01</td></tr>
+<tr><td class="check-name">Website (requests.readthedocs.io/e...)</td><td><span class="badge" style="color:#15803d;background:#dcfce7;">OK</span></td><td class="detail">HTTP 200 (47 ms; matched &#x27;Requests&#x27;)</td><td class="checked-at">2026-12-29 21:17:01</td></tr>
+<tr><td class="check-name">Website (www.wikipedia.org)</td><td><span class="badge" style="color:#15803d;background:#dcfce7;">OK</span></td><td class="detail">HTTP 200 (199 ms; matched &#x27;Wikipedia&#x27;)</td><td class="checked-at">2026-12-29 21:17:01</td></tr>
+<tr><td class="check-name">Website (this-site-does-not-exist-...)</td><td><span class="badge" style="color:#b91c1c;background:#fee2e2;">FAIL</span></td><td class="detail">Connection error: DNS lookup failed (host not found)</td><td class="checked-at">2026-12-29 21:17:01</td></tr>
+<tr><td class="check-name">Website (www.python.org/this-page-...)</td><td><span class="badge" style="color:#b91c1c;background:#fee2e2;">FAIL</span></td><td class="detail">HTTP 404 Not Found (5039 ms)</td><td class="checked-at">2026-12-29 21:17:01</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card"><h2>Recent Alerts</h2><ul class="alert-log"><li class="alert-item-fail">2026-12-29 21:16:17 [ALERT] Website (www.python.org/this-page-...) — failed 2 consecutive time(s): HTTP 404 Not Found (35 ms)</li>
+<li class="alert-item-fail">2026-12-29 21:16:17 [ALERT] Website (this-site-does-not-exist-...) — failed 2 consecutive time(s): Connection error: DNS lookup failed (host not found)</li></ul></section>
+
+    <footer>
+      Generated by PySentinel (Week 4 · Scheduled Monitoring, Alerts &amp; Tests)
+    </footer>
+  </div>
+</body>
+</html>

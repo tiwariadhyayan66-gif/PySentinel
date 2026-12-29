@@ -12,17 +12,23 @@ import argparse
 import csv
 import json
 import os
+import time
+import webbrowser
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from alerts import AlertManager, format_alert_line, read_recent_alerts, write_alerts
 from checks import build_checks
 from config import (
     DEFAULT_CONFIG_PATH,
     load_config,
+    resolve_alerts_path,
     resolve_history_path,
+    resolve_status_path,
     resolve_uptime_path,
 )
+from status_page import write_status_page
 
 # ANSI SGR escape sequences for terminal styling.
 RESET = "\033[0m"
@@ -351,6 +357,211 @@ def print_summary(history_path: Path, use_colour: bool = True) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Single run & watch-mode helpers
+# ---------------------------------------------------------------------------
+
+
+def print_alerts(events: list[dict[str, Any]], use_colour: bool = True) -> None:
+    """Print ALERT and RECOVERED events to the terminal with colour coding."""
+    for event in events:
+        line = format_alert_line(event)
+        colour = f"{BOLD}{RED}" if event["kind"] == "ALERT" else f"{BOLD}{GREEN}"
+        print(colour_text(line, colour, use_colour))
+
+
+def execute_round(
+    config: dict[str, Any],
+    use_colour: bool = True,
+    alert_manager: AlertManager | None = None,
+    refresh_seconds: int = 60,
+    round_number: int | None = None,
+) -> tuple[list[dict[str, str]], list[dict[str, Any]], Path]:
+    """Execute one complete monitoring round and persist all outputs.
+
+    Runs every registered check, prints the report, updates ``history.json``
+    and ``uptime.csv``, processes consecutive-failure alerts (when an
+    :class:`AlertManager` is supplied), and writes ``status.html``.
+
+    Returns:
+        Tuple of ``(results, alert_events, status_html_path)``.
+    """
+    history_path = resolve_history_path(config)
+    uptime_path = resolve_uptime_path(config)
+    alerts_path = resolve_alerts_path(config)
+    status_path = resolve_status_path(config)
+
+    checks = build_checks(config)
+    results: list[dict[str, str]] = []
+    uptime_records: list[dict[str, Any]] = []
+    for check in checks:
+        results.append(check.run())
+        record = getattr(check, "last_uptime_record", None)
+        if record is not None:
+            uptime_records.append(record)
+
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if round_number is not None:
+        banner = colour_text(f"=== Watch Round #{round_number} ===", f"{BOLD}{CYAN}", use_colour)
+        print(f"\n{banner}")
+    print_results(results, timestamp, use_colour=use_colour)
+
+    alert_events: list[dict[str, Any]] = []
+    active_alerts: set[str] = set()
+    if alert_manager is not None:
+        alert_events = alert_manager.process_results(results, timestamp)
+        active_alerts = set(alert_manager.active_alerts)
+        if alert_events:
+            print_alerts(alert_events, use_colour=use_colour)
+            write_alerts(alert_events, alerts_path)
+
+    max_runs = config.get("max_history_runs", 50)
+    history = save_run(
+        results,
+        history_path=history_path,
+        max_runs=max_runs,
+        timestamp=timestamp,
+    )
+    appended = append_uptime_rows(uptime_records, uptime_path, timestamp)
+    recent_alerts = read_recent_alerts(alerts_path, limit=10)
+    write_status_page(
+        results=results,
+        status_path=status_path,
+        timestamp=timestamp,
+        refresh_seconds=refresh_seconds,
+        active_alerts=active_alerts,
+        recent_alerts=recent_alerts,
+        round_number=round_number,
+    )
+
+    notes = [f"Saved run to {history_path.name} ({len(history)}/{max_runs} entries)."]
+    if appended:
+        notes.append(f"Appended {appended} row(s) to {uptime_path.name}.")
+    if alert_events:
+        notes.append(f"Logged {len(alert_events)} alert event(s) to {alerts_path.name}.")
+    notes.append(f"Updated {status_path.name}.")
+    print(colour_text(" ".join(notes), DIM, use_colour))
+
+    return results, alert_events, status_path
+
+
+def run_watch(
+    config_path: str | Path,
+    initial_config: dict[str, Any],
+    interval_seconds: float,
+    use_colour: bool = True,
+    max_rounds: int | None = None,
+    open_browser: bool = True,
+) -> int:
+    """Run checks on a repeating schedule until Ctrl+C or ``max_rounds``.
+
+    Reloads ``config_path`` before subsequent rounds so live edits (such as
+    adding a broken site during a demo) take effect without restarting.
+    """
+    if interval_seconds < 0:
+        print(colour_text("Watch error: --every must be 0 or greater.", RED, use_colour))
+        return 1
+    if max_rounds is not None and max_rounds < 1:
+        print(colour_text("Watch error: --rounds must be at least 1.", RED, use_colour))
+        return 1
+
+    current_config = initial_config
+    try:
+        threshold = max(1, int(current_config.get("alert_threshold", 2)))
+    except (TypeError, ValueError):
+        print(
+            colour_text(
+                "Config error: alert_threshold must be a positive integer.",
+                RED,
+                use_colour,
+            )
+        )
+        return 1
+    alert_manager = AlertManager(threshold=threshold)
+    refresh_seconds = max(1, int(round(interval_seconds))) if interval_seconds > 0 else 60
+    interval_label = (
+        f"{int(interval_seconds)}s"
+        if float(interval_seconds).is_integer()
+        else f"{interval_seconds:.1f}s"
+    )
+    opened = False
+    round_number = 0
+
+    print(
+        colour_text(
+            f"Starting PySentinel watch mode (every {interval_label}, "
+            f"alert after {alert_manager.threshold} consecutive FAILs). "
+            "Press Ctrl+C to stop.",
+            f"{BOLD}{CYAN}",
+            use_colour,
+        )
+    )
+
+    try:
+        while True:
+            round_number += 1
+            if round_number > 1:
+                try:
+                    new_config = load_config(config_path)
+                    new_threshold = max(
+                        1, int(new_config.get("alert_threshold", 2))
+                    )
+                    current_config = new_config
+                    alert_manager.threshold = new_threshold
+                except (FileNotFoundError, TypeError, ValueError, json.JSONDecodeError) as exc:
+                    print(
+                        colour_text(
+                            f"Warning: could not reload {config_path} ({exc}); "
+                            "using previous config.",
+                            YELLOW,
+                            use_colour,
+                        )
+                    )
+
+            _, _, status_path = execute_round(
+                config=current_config,
+                use_colour=use_colour,
+                alert_manager=alert_manager,
+                refresh_seconds=refresh_seconds,
+                round_number=round_number,
+            )
+
+            if open_browser and not opened:
+                try:
+                    webbrowser.open(status_path.resolve().as_uri())
+                except OSError:
+                    pass
+                opened = True
+
+            if max_rounds is not None and round_number >= max_rounds:
+                print(
+                    colour_text(
+                        f"\nCompleted {round_number} watch round(s). Goodbye!",
+                        DIM,
+                        use_colour,
+                    )
+                )
+                return 0
+
+            print(
+                colour_text(
+                    f"Sleeping {interval_label} until next round (Ctrl+C to stop)...",
+                    DIM,
+                    use_colour,
+                )
+            )
+            time.sleep(interval_seconds)
+    except KeyboardInterrupt:
+        print(
+            colour_text(
+                f"\nStopping PySentinel watch mode after {round_number} round(s). Goodbye!",
+                CYAN,
+                use_colour,
+            )
+        )
+        return 0
+
+
+# ---------------------------------------------------------------------------
 # CLI entrypoint
 # ---------------------------------------------------------------------------
 
@@ -358,7 +569,7 @@ def print_summary(history_path: Path, use_colour: bool = True) -> None:
 def parse_args() -> argparse.Namespace:
     """Parse command-line arguments for PySentinel."""
     parser = argparse.ArgumentParser(
-        description="PySentinel — System health & website uptime monitor (Week 3)"
+        description="PySentinel — Scheduled system health & website uptime monitor (Week 4)"
     )
     parser.add_argument(
         "--config",
@@ -380,6 +591,42 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Disable ANSI colour output",
     )
+
+    subparsers = parser.add_subparsers(dest="command")
+    watch_parser = subparsers.add_parser(
+        "watch",
+        help="Run all checks repeatedly on a schedule with alerts and status.html",
+    )
+    watch_parser.add_argument(
+        "--every",
+        type=float,
+        default=None,
+        help="Seconds to sleep between rounds (default: config watch_interval_seconds or 60)",
+    )
+    watch_parser.add_argument(
+        "--rounds",
+        type=int,
+        default=None,
+        help="Optional maximum number of rounds to run before exiting",
+    )
+    watch_parser.add_argument(
+        "--no-open",
+        action="store_true",
+        help="Do not automatically open status.html in the default browser",
+    )
+    # Allow --config and --no-color after the `watch` subcommand as well.
+    watch_parser.add_argument(
+        "--config",
+        default=argparse.SUPPRESS,
+        help="Path to a JSON config file (default: config.json)",
+    )
+    watch_parser.add_argument(
+        "--no-color",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="Disable ANSI colour output",
+    )
+
     return parser.parse_args()
 
 
@@ -400,6 +647,30 @@ def main() -> int:
     history_path = resolve_history_path(config)
     uptime_path = resolve_uptime_path(config)
 
+    if args.command == "watch":
+        if args.every is not None:
+            interval = args.every
+        else:
+            try:
+                interval = float(config.get("watch_interval_seconds", 60))
+            except (TypeError, ValueError):
+                print(
+                    colour_text(
+                        "Config error: watch_interval_seconds must be a number.",
+                        RED,
+                        use_colour,
+                    )
+                )
+                return 1
+        return run_watch(
+            config_path=args.config,
+            initial_config=config,
+            interval_seconds=interval,
+            use_colour=use_colour,
+            max_rounds=args.rounds,
+            open_browser=not args.no_open,
+        )
+
     if args.summary:
         print_summary(history_path, use_colour=use_colour)
         return 0
@@ -408,30 +679,25 @@ def main() -> int:
         print_uptime_report(uptime_path, use_colour=use_colour)
         return 0
 
-    checks = build_checks(config)
-    results: list[dict[str, str]] = []
-    uptime_records: list[dict[str, Any]] = []
-    for check in checks:
-        results.append(check.run())
-        record = getattr(check, "last_uptime_record", None)
-        if record is not None:
-            uptime_records.append(record)
-
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    print_results(results, timestamp, use_colour=use_colour)
-    max_runs = config.get("max_history_runs", 50)
-    history = save_run(
-        results,
-        history_path=history_path,
-        max_runs=max_runs,
-        timestamp=timestamp,
+    try:
+        refresh_seconds = max(
+            1, int(round(float(config.get("watch_interval_seconds", 60))))
+        )
+    except (TypeError, ValueError):
+        print(
+            colour_text(
+                "Config error: watch_interval_seconds must be a number.",
+                RED,
+                use_colour,
+            )
+        )
+        return 1
+    execute_round(
+        config=config,
+        use_colour=use_colour,
+        alert_manager=None,
+        refresh_seconds=refresh_seconds,
     )
-    appended = append_uptime_rows(uptime_records, uptime_path, timestamp)
-    notes = [f"Saved run to {history_path.name} ({len(history)}/{max_runs} entries)."]
-    if appended:
-        notes.append(f"Appended {appended} row(s) to {uptime_path.name}.")
-    print(colour_text(" ".join(notes), DIM, use_colour))
     return 0
 
 

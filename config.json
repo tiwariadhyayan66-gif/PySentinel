@@ -16,6 +16,10 @@
   "request_timeout": 5,
   "slow_response_ms": 1500,
   "uptime_file": "uptime.csv",
+  "watch_interval_seconds": 60,
+  "alert_threshold": 2,
+  "alerts_file": "alerts.log",
+  "status_file": "status.html",
   "sites": [
     {
       "url": "https://example.com",
